@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sjaano's Property Schedule</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f4f0;color:#1a1a1a;min-height:100vh;}
+.top-bar{background:#1a1a1a;color:white;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;}
+.top-bar h1{font-size:18px;font-weight:500;letter-spacing:0.3px;}
+.top-bar .subtitle{font-size:13px;opacity:0.5;}
+.cal-wrap{max-width:1400px;margin:0 auto;padding:24px;}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.cal-header h2{font-size:26px;font-weight:500;}
+.nav-btns{display:flex;gap:8px;}
+.nav-btns button{background:white;border:1px solid #ddd;border-radius:8px;padding:8px 16px;cursor:pointer;font-size:14px;color:#1a1a1a;transition:all 0.15s;}
+.nav-btns button:hover{background:#1a1a1a;color:white;border-color:#1a1a1a;}
+.weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px;}
+.weekday-label{text-align:center;font-size:12px;font-weight:600;color:#888;padding:6px 0;letter-spacing:0.5px;text-transform:uppercase;}
+.month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.day-cell{background:white;border:1px solid #e8e8e8;border-radius:10px;min-height:100px;padding:8px;cursor:pointer;transition:all 0.15s;position:relative;}
+.day-cell:hover{border-color:#aaa;box-shadow:0 2px 8px rgba(0,0,0,0.08);}
+.day-cell.current-week{min-height:150px;border-color:#ccc;background:#fff;}
+.day-cell.today{border:2px solid #185FA5;background:#f0f6ff;}
+.day-cell.other-month{opacity:0.25;pointer-events:none;}
+.day-num{font-size:14px;font-weight:600;color:#666;margin-bottom:5px;}
+.day-cell.today .day-num{color:#185FA5;}
+.event-pill{font-size:10px;border-radius:5px;padding:2px 6px;margin-bottom:3px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:3px solid transparent;transition:opacity 0.1s;}
+.event-pill:hover{opacity:0.8;}
+.current-week .event-pill{font-size:11px;padding:3px 7px;}
+.more-badge{font-size:10px;color:#888;margin-top:2px;cursor:pointer;}
+.week-section{margin-top:24px;background:white;border-radius:14px;padding:20px;border:1px solid #e8e8e8;}
+.week-section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.week-section-header h3{font-size:18px;font-weight:500;}
+.week-nav{display:flex;gap:8px;align-items:center;}
+.week-nav button{background:white;border:1px solid #ddd;border-radius:8px;padding:6px 12px;cursor:pointer;color:#1a1a1a;font-size:13px;}
+.week-nav button:hover{background:#1a1a1a;color:white;border-color:#1a1a1a;}
+.week-days-detail{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;}
+.week-day-col{background:#f9f8f5;border-radius:10px;padding:10px;min-height:140px;}
+.week-day-col.today-col{background:#f0f6ff;border:2px solid #185FA5;}
+.wdc-label{font-size:11px;font-weight:600;color:#888;margin-bottom:2px;text-transform:uppercase;letter-spacing:0.4px;}
+.wdc-date{font-size:22px;font-weight:500;color:#1a1a1a;margin-bottom:8px;}
+.today-col .wdc-date{color:#185FA5;}
+.event-card{background:white;border-radius:7px;padding:6px 8px;margin-bottom:6px;cursor:pointer;border-left:3px solid #ccc;box-shadow:0 1px 3px rgba(0,0,0,0.06);}
+.event-card:hover{box-shadow:0 2px 8px rgba(0,0,0,0.1);}
+.event-card .prop-name{font-size:11px;font-weight:600;}
+.event-card .prop-time{font-size:10px;color:#888;margin-top:1px;}
+.event-card .prop-cleaner{font-size:10px;margin-top:2px;}
+.add-btn{width:100%;margin-top:6px;background:transparent;border:1px dashed #ccc;border-radius:7px;padding:4px;font-size:11px;color:#aaa;cursor:pointer;transition:all 0.15s;}
+.add-btn:hover{background:white;color:#1a1a1a;border-color:#999;}
+.modal-bg{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:1000;}
+.modal{background:white;border-radius:14px;padding:24px;width:360px;box-shadow:0 20px 60px rgba(0,0,0,0.2);}
+.modal h3{font-size:17px;font-weight:600;margin-bottom:16px;}
+.modal label{font-size:13px;color:#666;display:block;margin-bottom:4px;margin-top:12px;}
+.modal input,.modal select{width:100%;font-size:14px;padding:9px 12px;border:1px solid #ddd;border-radius:8px;outline:none;}
+.modal input:focus,.modal select:focus{border-color:#185FA5;}
+.modal-actions{display:flex;gap:8px;margin-top:20px;}
+.modal-actions button{flex:1;padding:10px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500;}
+.btn-save{background:#185FA5;color:white;border:none;}
+.btn-save:hover{background:#0C447C;}
+.btn-cancel{background:white;border:1px solid #ddd;color:#1a1a1a;}
+.btn-cancel:hover{background:#f5f4f0;}
+.btn-delete{background:white;border:1px solid #E24B4A;color:#E24B4A;}
+.btn-delete:hover{background:#fff0f0;}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:12px;color:#555;}
+.legend-dot{width:10px;height:10px;border-radius:50%;}
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <div>
+    <div class="subtitle">Property Cleaning Schedule</div>
+    <h1>Sjaano's Calendar</h1>
+  </div>
+  <div style="font-size:13px;opacity:0.4;">sjaano81 · pika.me</div>
+</div>
+
+<div class="cal-wrap">
+  <div class="cal-header">
+    <h2 id="month-label"></h2>
+    <div class="nav-btns">
+      <button onclick="changeMonth(-1)"><i class="ti ti-chevron-left"></i></button>
+      <button onclick="changeMonth(0)">Today</button>
+      <button onclick="changeMonth(1)"><i class="ti ti-chevron-right"></i></button>
+    </div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="weekdays">
+    <div class="weekday-label">Sun</div><div class="weekday-label">Mon</div><div class="weekday-label">Tue</div>
+    <div class="weekday-label">Wed</div><div class="weekday-label">Thu</div><div class="weekday-label">Fri</div>
+    <div class="weekday-label">Sat</div>
+  </div>
+  <div class="month-grid" id="month-grid"></div>
+  <div class="week-section">
+    <div class="week-section-header">
+      <h3 id="week-label">This week</h3>
+      <div class="week-nav">
+        <button onclick="changeWeek(-1)"><i class="ti ti-chevron-left"></i></button>
+        <button onclick="goThisWeek()">This week</button>
+        <button onclick="changeWeek(1)"><i class="ti ti-chevron-right"></i></button>
+      </div>
+    </div>
+    <div class="week-days-detail" id="week-detail"></div>
+  </div>
+</div>
+
+<div id="modal" style="display:none">
+  <div class="modal-bg" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h3 id="modal-title">Add booking</h3>
+      <label>Property name</label>
+      <input id="f-prop" type="text" placeholder="e.g. Maple Ave #3">
+      <label>Start time</label>
+      <input id="f-time" type="time">
+      <label>End time</label>
+      <input id="f-end" type="time">
+      <label>Cleaner(s)</label>
+      <input id="f-cleaner" type="text" placeholder="e.g. Maria, Dave">
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+        <button id="btn-del" class="btn-delete" style="display:none" onclick="deleteEvent()">Delete</button>
+        <button class="btn-save" onclick="saveEvent()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PROP_COLORS = {
+  'Hargwen':            { bg:'#E6F1FB', text:'#0C447C', border:'#185FA5' },
+  'Creekstone':         { bg:'#E1F5EE', text:'#085041', border:'#1D9E75' },
+  '113 Muldoon':        { bg:'#FAEEDA', text:'#633806', border:'#BA7517' },
+  '101 Gitzel':         { bg:'#FBEAF0', text:'#72243E', border:'#D4537E' },
+  '114 Collinge':       { bg:'#EEEDFE', text:'#3C3489', border:'#7F77DD' },
+  'Woodly':             { bg:'#FAECE7', text:'#712B13', border:'#D85A30' },
+  '110 Thompson':       { bg:'#EAF3DE', text:'#27500A', border:'#639922' },
+  'Seabolt':            { bg:'#FCEBEB', text:'#791F1F', border:'#E24B4A' },
+  'Tourmaline':         { bg:'#F1EFE8', text:'#444441', border:'#888780' },
+  'Parks West Dental':  { bg:'#dbeafe', text:'#1e3a8a', border:'#3b82f6' },
+  'Foothills Dental':   { bg:'#fef9c3', text:'#713f12', border:'#ca8a04' },
+  'Hidden Hollow':      { bg:'#ede9fe', text:'#3b0764', border:'#7c3aed' },
+  "Margrot's 1 Bed":    { bg:'#dcfce7', text:'#14532d', border:'#16a34a' },
+  "Margrot's 2 Bed":    { bg:'#fce7f3', text:'#831843', border:'#db2777' },
+};
+const DEFAULT_COLOR = { bg:'#f3f4f6', text:'#374151', border:'#9ca3af' };
+
+function getColor(prop) {
+  for (const key of Object.keys(PROP_COLORS)) {
+    if (prop.toLowerCase().includes(key.toLowerCase())) return PROP_COLORS[key];
+  }
+  return DEFAULT_COLOR;
+}
+
+function fmtDate(d) {
+  const yr = d.getFullYear();
+  const mo = String(d.getMonth()+1).padStart(2,'0');
+  const dy = String(d.getDate()).padStart(2,'0');
+  return `${yr}-${mo}-${dy}`;
+}
+function addDays(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r;}
+function fmtTime(t){
+  if(!t)return '';
+  const [h,m]=t.split(':');const hr=parseInt(h);
+  return (hr%12||12)+':'+(m||'00')+(hr<12?' AM':' PM');
+}
+
+function buildRecurring(startStr,propName,startTime,endTime,intervalDays,untilStr){
+  const evts=[];let d=new Date(startStr+'T12:00:00');
+  const until=new Date(untilStr+'T12:00:00');let id=Math.floor(Math.random()*50000)+1000;
+  while(d<=until){evts.push({id:id++,date:fmtDate(d),prop:propName,time:startTime,endTime,cleaner:''});d=addDays(d,intervalDays);}
+  return evts;
+}
+function buildWeekdays(startTime,endTime,propName,fromStr,untilStr){
+  const evts=[];let d=new Date(fromStr+'T12:00:00');
+  const until=new Date(untilStr+'T12:00:00');let id=Math.floor(Math.random()*50000)+1000;
+  while(d<=until){const dow=d.getDay();if(dow>=1&&dow<=5){evts.push({id:id++,date:fmtDate(d),prop:propName,time:startTime,endTime,cleaner:''});}d=addDays(d,1);}
+  return evts;
+}
+function buildDays(days,startTime,endTime,propName,fromStr,untilStr){
+  const evts=[];let d=new Date(fromStr+'T12:00:00');
+  const until=new Date(untilStr+'T12:00:00');let id=Math.floor(Math.random()*50000)+1000;
+  while(d<=until){if(days.includes(d.getDay())){evts.push({id:id++,date:fmtDate(d),prop:propName,time:startTime,endTime,cleaner:''});}d=addDays(d,1);}
+  return evts;
+}
+
+let events = [
+  // June-Aug recurring
+  ...buildRecurring('2026-06-15','Hargwen','09:00','11:00',14,'2026-08-31'),
+  ...buildRecurring('2026-06-17','Creekstone','09:00','10:00',7,'2026-08-31'),
+  ...buildRecurring('2026-06-19','113 Muldoon','10:00','12:00',7,'2026-08-31'),
+  ...buildRecurring('2026-06-19','101 Gitzel','12:00','14:00',14,'2026-08-31'),
+  ...buildRecurring('2026-06-23','114 Collinge','10:00','12:00',14,'2026-08-31'),
+  ...buildRecurring('2026-06-24','Woodly','10:00','12:00',14,'2026-08-31'),
+  ...buildRecurring('2026-06-25','110 Thompson','10:00','12:00',14,'2026-08-31'),
+  ...buildRecurring('2026-06-25','Seabolt','12:00','14:00',14,'2026-08-31'),
+  ...buildDays([2,4],'18:00','20:00','Tourmaline','2026-06-01','2026-08-31'),
+  ...buildDays([6],'11:00','14:00','Tourmaline','2026-06-01','2026-08-31'),
+  ...buildWeekdays('18:00','21:00','Parks West Dental','2026-06-01','2026-08-31'),
+  ...buildWeekdays('18:00','21:00','Foothills Dental','2026-06-01','2026-08-31'),
+  // June 14 one-offs
+  {id:8001,date:'2026-06-14',prop:'Hidden Hollow Upstairs',time:'11:00',endTime:'13:00',cleaner:'Sjaan, Jody, Destin'},
+  {id:8002,date:'2026-06-14',prop:"Margrot's 1 Bed",time:'11:00',endTime:'13:00',cleaner:'Savannah, Farrah'},
+  {id:8003,date:'2026-06-14',prop:"Margrot's 2 Bed",time:'11:00',endTime:'13:00',cleaner:'Savannah, Farrah'},
+];
+
+let nextId=90000;
+let editingEvent=null;
+let addingDate=null;
+let viewDate=new Date();
+let weekStart=getWeekStart(new Date());
+
+function getWeekStart(d){const r=new Date(d);r.setDate(r.getDate()-r.getDay());return r;}
+function getEventsForDate(dateStr){return events.filter(e=>e.date===dateStr).sort((a,b)=>(a.time||'').localeCompare(b.time||''));}
+
+function changeMonth(dir){
+  if(dir===0){viewDate=new Date();weekStart=getWeekStart(new Date());}
+  else{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()+dir,1);}
+  render();
+}
+function changeWeek(dir){weekStart=addDays(weekStart,dir*7);renderWeekDetail();}
+function goThisWeek(){weekStart=getWeekStart(new Date());renderWeekDetail();}
+
+function buildLegend(){
+  const legend=document.getElementById('legend');
+  legend.innerHTML='';
+  Object.entries(PROP_COLORS).forEach(([name,c])=>{
+    const item=document.createElement('div');
+    item.className='legend-item';
+    item.innerHTML=`<div class="legend-dot" style="background:${c.border}"></div><span>${name}</span>`;
+    legend.appendChild(item);
+  });
+}
+
+function render(){
+  const today=new Date();const todayStr=fmtDate(today);
+  const yr=viewDate.getFullYear();const mo=viewDate.getMonth();
+  document.getElementById('month-label').textContent=new Date(yr,mo,1).toLocaleDateString('en-CA',{month:'long',year:'numeric'});
+  const firstDay=new Date(yr,mo,1).getDay();
+  const daysInMonth=new Date(yr,mo+1,0).getDate();
+  const daysInPrev=new Date(yr,mo,0).getDate();
+  const ws=getWeekStart(today);const we=addDays(ws,6);
+  function inCW(d){return d>=ws&&d<=we;}
+  const grid=document.getElementById('month-grid');grid.innerHTML='';
+  for(let i=0;i<firstDay;i++){const d=daysInPrev-firstDay+1+i;grid.appendChild(makeCell(d,fmtDate(new Date(yr,mo-1,d)),true,false,false));}
+  for(let d=1;d<=daysInMonth;d++){const dateObj=new Date(yr,mo,d);const dateStr=fmtDate(dateObj);grid.appendChild(makeCell(d,dateStr,false,dateStr===todayStr,inCW(dateObj)));}
+  const total=firstDay+daysInMonth;const rem=(7-(total%7))%7;
+  for(let d=1;d<=rem;d++){grid.appendChild(makeCell(d,fmtDate(new Date(yr,mo+1,d)),true,false,false));}
+  renderWeekDetail();
+}
+
+function makeCell(dayNum,dateStr,otherMonth,isToday,isThisWeek){
+  const cell=document.createElement('div');
+  cell.className='day-cell'+(otherMonth?' other-month':'')+(isToday?' today':'')+(isThisWeek&&!otherMonth?' current-week':'');
+  const numEl=document.createElement('div');numEl.className='day-num';numEl.textContent=dayNum;cell.appendChild(numEl);
+  const evts=getEventsForDate(dateStr);
+  const maxShow=isThisWeek?5:3;
+  evts.slice(0,maxShow).forEach(ev=>{
+    const c=getColor(ev.prop);const pill=document.createElement('div');
+    pill.className='event-pill';
+    pill.style.cssText=`background:${c.bg};color:${c.text};border-left-color:${c.border}`;
+    pill.textContent=fmtTime(ev.time)+' '+ev.prop;
+    pill.title=ev.prop+'\n'+fmtTime(ev.time)+(ev.endTime?'–'+fmtTime(ev.endTime):'')+(ev.cleaner?'\n'+ev.cleaner:'');
+    pill.onclick=(e)=>{e.stopPropagation();openEditModal(ev);};cell.appendChild(pill);
+  });
+  if(evts.length>maxShow){
+    const more=document.createElement('div');more.className='more-badge';
+    more.textContent=`+${evts.length-maxShow} more`;cell.appendChild(more);
+  }
+  if(!otherMonth)cell.onclick=()=>openAddModal(dateStr);
+  return cell;
+}
+
+function renderWeekDetail(){
+  const detail=document.getElementById('week-detail');detail.innerHTML='';
+  const todayStr=fmtDate(new Date());const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  for(let i=0;i<7;i++){
+    const d=addDays(weekStart,i);const dateStr=fmtDate(d);const isToday=dateStr===todayStr;
+    const col=document.createElement('div');col.className='week-day-col'+(isToday?' today-col':'');
+    col.innerHTML=`<div class="wdc-label">${days[i]}</div><div class="wdc-date">${d.getDate()}</div>`;
+    getEventsForDate(dateStr).forEach(ev=>{
+      const c=getColor(ev.prop);const card=document.createElement('div');
+      card.className='event-card';card.style.borderLeftColor=c.border;
+      card.innerHTML=`<div class="prop-name" style="color:${c.text}">${ev.prop}</div>
+        <div class="prop-time">${fmtTime(ev.time)}${ev.endTime?'–'+fmtTime(ev.endTime):''}</div>
+        ${ev.cleaner?`<div class="prop-cleaner" style="color:${c.border}"><i class="ti ti-user" style="font-size:10px"></i> ${ev.cleaner}</div>`:''}`;
+      card.onclick=()=>openEditModal(ev);col.appendChild(card);
+    });
+    const addBtn=document.createElement('button');addBtn.className='add-btn';
+    addBtn.innerHTML='<i class="ti ti-plus" style="font-size:11px"></i> Add booking';
+    addBtn.onclick=(e)=>{e.stopPropagation();openAddModal(dateStr);};col.appendChild(addBtn);
+    detail.appendChild(col);
+  }
+  document.getElementById('week-label').textContent='Week of '+
+    weekStart.toLocaleDateString('en-CA',{month:'short',day:'numeric'})+' – '+
+    addDays(weekStart,6).toLocaleDateString('en-CA',{month:'short',day:'numeric'});
+}
+
+function openAddModal(dateStr){
+  editingEvent=null;addingDate=dateStr;
+  document.getElementById('modal-title').textContent='Add booking — '+new Date(dateStr+'T12:00:00').toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'});
+  document.getElementById('f-prop').value='';document.getElementById('f-time').value='';
+  document.getElementById('f-end').value='';document.getElementById('f-cleaner').value='';
+  document.getElementById('btn-del').style.display='none';document.getElementById('modal').style.display='block';
+}
+function openEditModal(ev){
+  editingEvent=ev;addingDate=null;
+  document.getElementById('modal-title').textContent='Edit — '+ev.prop;
+  document.getElementById('f-prop').value=ev.prop;document.getElementById('f-time').value=ev.time;
+  document.getElementById('f-end').value=ev.endTime||'';document.getElementById('f-cleaner').value=ev.cleaner||'';
+  document.getElementById('btn-del').style.display='block';document.getElementById('modal').style.display='block';
+}
+function closeModal(){document.getElementById('modal').style.display='none';}
+function saveEvent(){
+  const prop=document.getElementById('f-prop').value.trim();
+  const time=document.getElementById('f-time').value;
+  const endTime=document.getElementById('f-end').value;
+  const cleaner=document.getElementById('f-cleaner').value.trim();
+  if(!prop)return;
+  if(editingEvent){Object.assign(editingEvent,{prop,time,endTime,cleaner});}
+  else{events.push({id:nextId++,date:addingDate,prop,time,endTime,cleaner});}
+  closeModal();render();
+}
+function deleteEvent(){
+  if(editingEvent)events=events.filter(e=>e.id!==editingEvent.id);
+  closeModal();render();
+}
+
+buildLegend();
+render();
+</script>
+</body>
+</html>
